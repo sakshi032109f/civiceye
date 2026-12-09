@@ -1,0 +1,24 @@
+[
+  {
+    "id": 1,
+    "latitude": 20.219961,
+    "longitude": 85.737379,
+    "severity": "HIGH",
+    "road_condition": "SEVERE STRUCTURAL CRATER (Immediate Hazard)",
+    "confidence": 0.832,
+    "image_url": "/captures/pothole_1796797182381.jpg",
+    "pdf_url": "/reports/CivicEye_Complaint_PTH_1.pdf",
+    "evidence_hash": "0392c2a04d23140ce801e509b4add4e53f3012ed38fd82d8d5948805071dce6e",
+    "detection_count": 1,
+    "status": "READY_TO_DISPATCH",
+    "tender_id": "NHAI/OD/NH-16/2025-26/084",
+    "corridor": "NH-16 Bhubaneswar – Cuttack Highway Corridor",
+    "contractor": "Kalinga Infra & Highways Pvt. Ltd.",
+    "sanctioned_budget_inr": 18500000,
+    "dlp_valid_until": "2028-03-31",
+    "audit_loss_inr": 85000,
+    "dispatch_log": "PDF generated & ready for authority dispatch",
+    "created_at": "2026-12-09T06:19:42.382Z",
+    "updated_at": "2026-12-09T06:19:42.382Z"
+  }
+]

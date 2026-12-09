@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicEye — All-India Road Audit & Anti-Corruption Grid</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    body { background: #060a12; color: #e2e8f0; font-family: 'Inter', system-ui, sans-serif; }
+    .glass { background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(56, 189, 248, 0.18); backdrop-filter: blur(12px); }
+    #map { height: 390px; border-radius: 0.75rem; z-index: 1; }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-6">
+  <div class="max-w-[1440px] mx-auto space-y-6">
+
+    <!-- Header & All-India Road Authority Selector -->
+    <header class="glass rounded-2xl p-5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-1 text-xs font-bold uppercase rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+            ● Live All-India Road Audit Grid
+          </span>
+          <span class="text-xs text-slate-400">Satellite &amp; Terrain GIS · Contractor Accountability · Tamper-Proof PDF Dispatch</span>
+        </div>
+        <h1 class="text-2xl md:text-3xl font-extrabold text-white mt-1">
+          Civic<span class="text-sky-400">Eye</span> National Pothole &amp; Contractor Audit Portal
+        </h1>
+      </div>
+
+      <!-- Sender & All-India Authority Bar -->
+      <div class="flex flex-wrap items-center gap-2.5 bg-slate-900/90 p-3 rounded-xl border border-slate-800">
+        <div>
+          <label class="block text-[10px] uppercase text-slate-400 font-semibold">Sender Email (Citizen / Auditor)</label>
+          <input id="globalSenderEmail" type="email" placeholder="yourname@gmail.com"
+            class="mt-0.5 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white w-48 focus:outline-none focus:border-sky-400" />
+        </div>
+
+        <div>
+          <label class="block text-[10px] uppercase text-slate-400 font-semibold">All-India Road Authority (Receiver)</label>
+          <select id="authoritySelect" onchange="handleAuthorityChange()"
+            class="mt-0.5 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-sky-300 font-medium w-72 focus:outline-none focus:border-sky-400">
+            <option value="roodisha@nhai.org">Odisha — NHAI Regional Office Bhubaneswar (roodisha@nhai.org)</option>
+            <option value="rodelhi@nhai.org">Delhi NCR — NHAI Regional Office Dwarka (rodelhi@nhai.org)</option>
+            <option value="romumbai@nhai.org">Maharashtra &amp; Goa — NHAI RO Mumbai (romumbai@nhai.org)</option>
+            <option value="robangalore@nhai.org">Karnataka — NHAI RO Bengaluru (robangalore@nhai.org)</option>
+            <option value="rochennai@nhai.org">Tamil Nadu &amp; Puducherry — NHAI RO Chennai (rochennai@nhai.org)</option>
+            <option value="rohyderabad@nhai.org">Telangana — NHAI RO Hyderabad (rohyderabad@nhai.org)</option>
+            <option value="rokerala@nhai.org">Kerala — NHAI RO Thiruvananthapuram (rokerala@nhai.org)</option>
+            <option value="rogujarat@nhai.org">Gujarat — NHAI RO Gandhinagar (rogujarat@nhai.org)</option>
+            <option value="rojaipur@nhai.org">Rajasthan — NHAI RO Jaipur (rojaipur@nhai.org)</option>
+            <option value="robhopal@nhai.org">Madhya Pradesh &amp; Chhattisgarh — NHAI RO Bhopal (robhopal@nhai.org)</option>
+            <option value="rolucknow@nhai.org">Uttar Pradesh (East) — NHAI RO Lucknow (rolucknow@nhai.org)</option>
+            <option value="rowestup@nhai.org">Uttar Pradesh (West) — NHAI RO West UP (rowestup@nhai.org)</option>
+            <option value="ropatna@nhai.org">Bihar — NHAI RO Patna (ropatna@nhai.org)</option>
+            <option value="rokolkatta@nhai.org">West Bengal — NHAI RO Kolkata (rokolkatta@nhai.org)</option>
+            <option value="ranchi@nhai.org">Jharkhand — NHAI RO Ranchi (ranchi@nhai.org)</option>
+            <option value="rochandigarh@nhai.org">Punjab, Haryana &amp; HP — NHAI RO Chandigarh (rochandigarh@nhai.org)</option>
+            <option value="routtarakhand@nhai.org">Uttarakhand — NHAI RO Dehradun (routtarakhand@nhai.org)</option>
+            <option value="rojammu@nhai.org">Jammu &amp; Kashmir — NHAI RO Jammu (rojammu@nhai.org)</option>
+            <option value="roghy@nhai.org">Assam &amp; North-East States — NHAI RO Guwahati (roghy@nhai.org)</option>
+            <option value="secy-road@nic.in">National HQ — Ministry of Road Transport &amp; Highways (secy-road@nic.in)</option>
+            <option value="CUSTOM">-- Enter Custom Municipal / PWD Email --</option>
+          </select>
+        </div>
+
+        <div id="customEmailWrap" class="hidden">
+          <label class="block text-[10px] uppercase text-slate-400 font-semibold">Custom Authority Email</label>
+          <input id="customAuthorityEmail" type="email" placeholder="commissioner@municipality.gov.in"
+            class="mt-0.5 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white w-52" />
+        </div>
+
+        <button onclick="resetLedger()" class="mt-4 px-3 py-1.5 rounded-lg bg-rose-950/80 hover:bg-rose-900 border border-rose-700/50 text-xs font-semibold text-rose-300">
+          Reset Ledger
+        </button>
+      </div>
+    </header>
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="glass rounded-xl p-4">
+        <p class="text-xs uppercase tracking-wider text-slate-400">Active Unfixed Potholes</p>
+        <p id="kpiUnfixed" class="text-3xl font-extrabold text-rose-400 mt-1">0</p>
+        <p class="text-xs text-slate-500 mt-1">Geo-verified via YOLOv8</p>
+      </div>
+      <div class="glass rounded-xl p-4">
+        <p class="text-xs uppercase tracking-wider text-slate-400">Sanctioned Road Budget</p>
+        <p id="kpiBudget" class="text-3xl font-extrabold text-sky-400 mt-1">₹3.09 Cr</p>
+        <p class="text-xs text-slate-500 mt-1">Active DLP Contractor Corridors</p>
+      </div>
+      <div class="glass rounded-xl p-4">
+        <p class="text-xs uppercase tracking-wider text-slate-400">Flagged Repair Liability</p>
+        <p id="kpiLoss" class="text-3xl font-extrabold text-amber-400 mt-1">₹0</p>
+        <p class="text-xs text-slate-500 mt-1">Deductible from contractor deposit</p>
+      </div>
+      <div class="glass rounded-xl p-4">
+        <p class="text-xs uppercase tracking-wider text-slate-400">Verified Road Fixes</p>
+        <p id="kpiFixed" class="text-3xl font-extrabold text-emerald-400 mt-1">0</p>
+        <p class="text-xs text-slate-500 mt-1">Confirmed smooth on re-pass</p>
+      </div>
+    </section>
+
+    <!-- Interactive Satellite / Terrain Map + Contractor & Budget Details -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <div class="glass rounded-2xl p-4 lg:col-span-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-sky-400">
+              🛰️ Live Pothole Location Map (Satellite &amp; Terrain Views)
+            </h2>
+            <p class="text-[11px] text-slate-400">Switch between Satellite Imagery, Terrain Elevation, and Street Map using the buttons or top-right map control</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="switchMapLayer('satellite')" id="btnSat" class="px-2.5 py-1 rounded text-xs font-semibold bg-sky-600 text-white">Satellite</button>
+            <button onclick="switchMapLayer('terrain')" id="btnTer" class="px-2.5 py-1 rounded text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Terrain</button>
+            <button onclick="switchMapLayer('street')" id="btnStr" class="px-2.5 py-1 rounded text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Street</button>
+          </div>
+        </div>
+        <div id="map"></div>
+      </div>
+
+      <!-- Contractor & Budget Details Card -->
+      <div class="glass rounded-2xl p-4 flex flex-col justify-between space-y-3">
+        <div>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-amber-400 mb-3">
+            🏗️ Contractor &amp; Sanctioned Budget Registry
+          </h2>
+          <div class="space-y-3 text-xs">
+            <div class="p-3 rounded-xl bg-slate-900/95 border border-slate-800">
+              <div class="flex justify-between font-bold text-white">
+                <span>Kalinga Infra &amp; Highways Pvt. Ltd.</span>
+                <span class="text-sky-400">Budget: ₹1.85 Cr</span>
+              </div>
+              <p class="text-slate-400 mt-1">Tender: <span class="text-slate-200">NHAI/OD/NH-16/2025-26/084</span></p>
+              <p class="text-slate-400">Stretch: NH-16 Bhubaneswar – Cuttack Corridor</p>
+              <p class="text-emerald-400 mt-1">DLP Guarantee Active till 31 Mar 2028</p>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-900/95 border border-slate-800">
+              <div class="flex justify-between font-bold text-white">
+                <span>Bharat Roadways &amp; Civil Infra Ltd.</span>
+                <span class="text-sky-400">Budget: ₹1.24 Cr</span>
+              </div>
+              <p class="text-slate-400 mt-1">Tender: <span class="text-slate-200">PWD/IND/NH-44/2025-26/119</span></p>
+              <p class="text-slate-400">Stretch: National Highway Arterial Maintenance</p>
+              <p class="text-emerald-400 mt-1">DLP Guarantee Active till 31 Dec 2027</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-sky-500/10 border border-sky-500/30 text-[11px] text-sky-200">
+          <strong>Simultaneous Mode:</strong> Click <em>Open Camera</em> and <em>Enable Live YOLOv8 AI</em> below to run both together on the same feed.
+        </div>
+      </div>
+    </section>
+
+    <!-- Simultaneous Browser Camera + Live YOLOv8 AI Detector -->
+    <section class="glass rounded-2xl p-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-emerald-400">
+            📷 Simultaneous Live Camera &amp; YOLOv8 AI Pothole Detector
+          </h2>
+          <p class="text-xs text-slate-400">
+            Both run together on the same camera feed: capture manual pedestrian photos OR let YOLOv8 auto-detect and file PDFs simultaneously.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="startCitizenCamera()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">
+            📷 Open Camera
+          </button>
+          <button type="button" id="toggleYoloBtn" onclick="toggleSimultaneousYolo()" class="px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-bold text-white">
+            🤖 Enable Live YOLOv8 AI
+          </button>
+          <button type="button" id="snapCitizenBtn" onclick="captureAndSubmitPothole()" disabled
+            class="px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 disabled:opacity-40 text-xs font-bold text-white">
+            ⚡ Manual Snap &amp; File
+          </button>
+          <label class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white cursor-pointer">
+            📸 Upload Photo
+            <input type="file" accept="image/*" capture="environment" onchange="handleCitizenFilePhoto(event)" class="hidden" />
+          </label>
+          <button type="button" onclick="stopCitizenCamera()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">
+            Stop All
+          </button>
+        </div>
+      </div>
+
+      <div id="citizenCamWrap" class="hidden grid-cols-1 md:grid-cols-2 gap-4 items-center bg-slate-950/90 p-4 rounded-xl border border-slate-800">
+        <div class="relative w-full max-h-64">
+          <video id="citizenVideo" autoplay playsinline muted class="w-full max-h-64 object-cover rounded-lg border border-slate-700 bg-black"></video>
+          <canvas id="yoloOverlayCanvas" width="640" height="480" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+        </div>
+        <div class="space-y-3 text-xs">
+          <div id="yoloStatusBanner" class="p-2.5 rounded-lg bg-slate-900 border border-sky-500/30 font-mono text-[11px] text-emerald-300">
+            YOLOv8 Status: Ready (Click "Enable Live YOLOv8 AI" to run simultaneously with camera)
+          </div>
+          <div>
+            <label class="block text-slate-400 font-semibold mb-1">Manual Capture Severity</label>
+            <select id="citizenSeverity" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white">
+              <option value="HIGH">HIGH — Deep Crater / Wheel-Breaker (₹85,000 Hold)</option>
+              <option value="MEDIUM" selected>MEDIUM — Sub-base Exposed (₹42,000 Hold)</option>
+              <option value="LOW">LOW — Early Surface Raveling (₹18,000 Hold)</option>
+            </select>
+          </div>
+          <div id="citizenGpsStatus" class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 font-mono text-[11px] text-sky-300">
+            GPS Ready (20.21983, 85.73739) — Updating live...
+          </div>
+          <canvas id="citizenCanvas" class="hidden"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Complaint Ledger with Proof Photo, Visible PDF & Sender-to-Receiver Mail Column -->
+    <section class="glass rounded-2xl p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-white">
+            📜 Tamper-Proof Complaint Ledger, Proof Photos, Official PDF &amp; Authority Mail Dispatch
+          </h2>
+          <p class="text-xs text-slate-400">
+            View/Download the generated Complaint PDF directly on the website or dispatch it from Sender to the selected Indian Road Authority
+          </p>
+        </div>
+        <span id="syncStatus" class="text-xs text-emerald-400 font-mono">Live Sync Active</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-400 uppercase">
+              <th class="py-3 px-3">Ticket &amp; Location</th>
+              <th class="py-3 px-3">Pothole Proof Photo</th>
+              <th class="py-3 px-3">Road Condition</th>
+              <th class="py-3 px-3">Contractor &amp; Budget</th>
+              <th class="py-3 px-3">Official Complaint PDF</th>
+              <th class="py-3 px-3">Sender → Authority Mail</th>
+              <th class="py-3 px-3">Status</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody" class="divide-y divide-slate-800/80">
+            <tr>
+              <td colspan="7" class="py-8 text-center text-slate-500">
+                Waiting for YOLOv8 detections or pedestrian camera captures...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Embedded PDF Preview Modal -->
+  <div id="pdfModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-50 p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-4xl h-[85vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800">
+        <h3 id="pdfModalTitle" class="text-sm font-bold text-white">Official CivicEye Complaint PDF</h3>
+        <div class="flex items-center gap-2">
+          <a id="pdfDownloadLink" href="#" download class="px-3 py-1 rounded bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white">Download PDF</a>
+          <button onclick="closePdfModal()" class="px-3 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">Close ✕</button>
+        </div>
+      </div>
+      <iframe id="pdfFrame" src="" class="w-full flex-1 bg-white"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const satelliteLayer = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      { attribution: 'Tiles &copy; Esri — Satellite Imagery' }
+    );
+    const terrainLayer = L.tileLayer(
+      'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+      { attribution: 'Map data: &copy; OpenStreetMap, SRTM | Style: &copy; OpenTopoMap (Terrain)' }
+    );
+    const streetLayer = L.tileLayer(
+      'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+      { attribution: '&copy; OpenStreetMap contributors' }
+    );
+
+    const map = L.map('map', {
+      center: [20.2961, 85.8245],
+      zoom: 13,
+      layers: [satelliteLayer]
+    });
+
+    const baseMaps = {
+      'Satellite View': satelliteLayer,
+      'Terrain View': terrainLayer,
+      'Street View': streetLayer
+    };
+    L.control.layers(baseMaps).addTo(map);
+
+    const markersLayer = L.layerGroup().addTo(map);
+    let currentLayer = satelliteLayer;
+    let hasCentered = false;
+
+    function switchMapLayer(type) {
+      map.removeLayer(currentLayer);
+      document.getElementById('btnSat').className = 'px-2.5 py-1 rounded text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700';
+      document.getElementById('btnTer').className = 'px-2.5 py-1 rounded text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700';
+      document.getElementById('btnStr').className = 'px-2.5 py-1 rounded text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700';
+
+      if (type === 'satellite') {
+        currentLayer = satelliteLayer;
+        document.getElementById('btnSat').className = 'px-2.5 py-1 rounded text-xs font-semibold bg-sky-600 text-white';
+      } else if (type === 'terrain') {
+        currentLayer = terrainLayer;
+        document.getElementById('btnTer').className = 'px-2.5 py-1 rounded text-xs font-semibold bg-sky-600 text-white';
+      } else {
+        currentLayer = streetLayer;
+        document.getElementById('btnStr').className = 'px-2.5 py-1 rounded text-xs font-semibold bg-sky-600 text-white';
+      }
+      map.addLayer(currentLayer);
+    }
+
+    function handleAuthorityChange() {
+      const sel = document.getElementById('authoritySelect').value;
+      const wrap = document.getElementById('customEmailWrap');
+      if (sel === 'CUSTOM') {
+        wrap.classList.remove('hidden');
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+
+    function getSelectedAuthority() {
+      const selectEl = document.getElementById('authoritySelect');
+      if (selectEl.value === 'CUSTOM') {
+        const customEmail = document.getElementById('customAuthorityEmail').value.trim();
+        return { email: customEmail, name: 'Road Authority Officer' };
+      }
+      return {
+        email: selectEl.value,
+        name: selectEl.options[selectEl.selectedIndex].text
+      };
+    }
+
+    function openPdfModal(pdfUrl, ticketId) {
+      document.getElementById('pdfModalTitle').textContent = `Official CivicEye Complaint Report — #PTH-${ticketId}`;
+      document.getElementById('pdfFrame').src = pdfUrl;
+      document.getElementById('pdfDownloadLink').href = pdfUrl;
+      const modal = document.getElementById('pdfModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePdfModal() {
+      const modal = document.getElementById('pdfModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function formatINR(num) {
+      return '₹' + Number(num || 0).toLocaleString('en-IN');
+    }
+
+    async function dispatchComplaintMail(id) {
+      const rowSenderInput = document.getElementById(`sender_${id}`);
+      const globalSender = document.getElementById('globalSenderEmail').value.trim();
+      const sender_email = (rowSenderInput && rowSenderInput.value.trim()) || globalSender;
+      const auth = getSelectedAuthority();
+
+      if (!sender_email) {
+        alert('Please enter the Sender Email (either in the top bar or inside this row) before sending.');
+        return;
+      }
+      if (!auth.email) {
+        alert('Please select or enter a valid Road Authority email.');
+        return;
+      }
+
+      const btn = document.getElementById(`sendBtn_${id}`);
+      btn.disabled = true;
+      btn.textContent = 'Sending PDF...';
+
+      try {
+        const res = await fetch(`/api/v1/potholes/${id}/send-mail`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sender_email,
+            authority_email: auth.email,
+            authority_name: auth.name
+          })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          alert(data.message);
+          loadLedger();
+        } else {
+          alert('Error: ' + data.message);
+        }
+      } catch (err) {
+        alert('Network error sending mail: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Send PDF Mail';
+      }
+    }
+
+    async function markResolved(id) {
+      await fetch(`/api/v1/potholes/${id}/action`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'RESOLVED' })
+      });
+      loadLedger();
+    }
+
+    async function resetLedger() {
+      if (!confirm('Clear all complaints from the ledger?')) return;
+      await fetch('/api/v1/potholes/reset', { method: 'DELETE' });
+      hasCentered = false;
+      loadLedger();
+    }
+
+    async function loadLedger() {
+      try {
+        const res = await fetch('/api/v1/potholes');
+        const rows = await res.json();
+
+        const unfixed = rows.filter(r => r.status !== 'RESOLVED');
+        const fixed = rows.filter(r => r.status === 'RESOLVED');
+        const totalLoss = unfixed.reduce((sum, r) => sum + (r.audit_loss_inr || 42000), 0);
+
+        document.getElementById('kpiUnfixed').textContent = unfixed.length;
+        document.getElementById('kpiFixed').textContent = fixed.length;
+        document.getElementById('kpiLoss').textContent = formatINR(totalLoss);
+        document.getElementById('syncStatus').textContent = 'Synced ' + new Date().toLocaleTimeString();
+
+        markersLayer.clearLayers();
+        rows.forEach((p, idx) => {
+          const pinColor = p.status === 'RESOLVED' ? '#10b981' : (p.severity === 'HIGH' ? '#f43f5e' : '#f59e0b');
+          const marker = L.circleMarker([p.latitude, p.longitude], {
+            radius: 10,
+            fillColor: pinColor,
+            color: '#ffffff',
+            weight: 2.5,
+            fillOpacity: 0.95
+          }).addTo(markersLayer);
+
+          marker.bindPopup(`
+            <div style="color:#0f172a;font-size:12px;min-width:210px">
+              <strong>#PTH-${p.id} — ${p.severity}</strong><br/>
+              <b>Condition:</b> ${p.road_condition}<br/>
+              <b>Contractor:</b> ${p.contractor}<br/>
+              <b>Sanctioned Budget:</b> ${formatINR(p.sanctioned_budget_inr)}<br/>
+              ${p.image_url ? `<img src="${p.image_url}" style="width:100%;margin-top:6px;border-radius:4px"/>` : ''}
+            </div>
+          `);
+
+          if (idx === 0 && !hasCentered) {
+            map.setView([p.latitude, p.longitude], 16);
+            hasCentered = true;
+          }
+        });
+
+        const tbody = document.getElementById('ledgerBody');
+        if (rows.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-500">No complaints recorded yet. Use Open Camera above or run <code>python detector.py</code>.</td></tr>`;
+          return;
+        }
+
+        const globalSender = document.getElementById('globalSenderEmail').value.trim();
+
+        tbody.innerHTML = rows.map(p => {
+          const sevStyle = p.severity === 'HIGH'
+            ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+            : (p.severity === 'MEDIUM' ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' : 'bg-sky-500/20 text-sky-300 border-sky-500/40');
+
+          return `
+            <tr class="hover:bg-slate-900/60 align-top">
+              <td class="py-3 px-3 font-mono">
+                <div class="font-bold text-white">#PTH-${p.id}</div>
+                <div class="text-[11px] text-sky-400 mt-0.5">${Number(p.latitude).toFixed(5)}, ${Number(p.longitude).toFixed(5)}</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">SHA: ${(p.evidence_hash || '').slice(0, 12)}...</div>
+                <div class="text-[10px] text-slate-500">${new Date(p.created_at).toLocaleTimeString()}</div>
+              </td>
+
+              <td class="py-3 px-3">
+                ${p.image_url
+                  ? `<a href="${p.image_url}" target="_blank" title="Open Full Proof Photo">
+                       <img src="${p.image_url}" class="w-32 h-22 object-cover rounded-lg border border-slate-700 hover:scale-105 transition" />
+                     </a>`
+                  : `<span class="text-slate-500">No Image</span>`}
+              </td>
+
+              <td class="py-3 px-3 max-w-[190px]">
+                <span class="px-2 py-0.5 rounded border text-[11px] font-bold ${sevStyle}">${p.severity}</span>
+                <div class="text-slate-200 font-medium mt-1">${p.road_condition}</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">AI Conf: ${Math.round((p.confidence || 0.85) * 100)}% (${p.detection_count}x)</div>
+              </td>
+
+              <td class="py-3 px-3">
+                <div class="font-bold text-sky-300">${p.contractor}</div>
+                <div class="text-[11px] text-slate-400">${p.tender_id}</div>
+                <div class="text-[11px] text-emerald-400 font-semibold mt-0.5">Budget: ${formatINR(p.sanctioned_budget_inr)}</div>
+                <div class="text-[11px] text-amber-400">Penalty Hold: ${formatINR(p.audit_loss_inr)}</div>
+              </td>
+
+              <td class="py-3 px-3">
+                ${p.pdf_url
+                  ? `<div class="space-y-1.5">
+                       <button onclick="openPdfModal('${p.pdf_url}', ${p.id})"
+                         class="w-full px-2.5 py-1.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-[11px]">
+                         📄 View Complaint PDF
+                       </button>
+                       <a href="${p.pdf_url}" download
+                         class="block text-center px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px]">
+                         ⬇ Download PDF
+                       </a>
+                     </div>`
+                  : `<span class="text-slate-500">Generating...</span>`}
+              </td>
+
+              <td class="py-3 px-3 min-w-[220px]">
+                <div class="space-y-1.5">
+                  <input id="sender_${p.id}" type="email" value="${globalSender}" placeholder="Sender email (you@gmail.com)"
+                    class="w-full px-2.5 py-1 rounded bg-slate-950 border border-slate-700 text-[11px] text-white focus:outline-none focus:border-sky-400" />
+                  <button id="sendBtn_${p.id}" onclick="dispatchComplaintMail(${p.id})"
+                    class="w-full px-2.5 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-white font-semibold text-[11px]">
+                    ✉️ Send PDF Mail to Authority
+                  </button>
+                  <div class="text-[10px] text-slate-400">${p.dispatch_log || ''}</div>
+                  ${p.mail_preview_url ? `<a href="${p.mail_preview_url}" target="_blank" class="inline-block text-[10px] text-emerald-400 underline">View Sent Email Receipt ↗</a>` : ''}
+                </div>
+              </td>
+
+              <td class="py-3 px-3">
+                <span class="px-2 py-0.5 rounded text-[11px] font-semibold ${p.status === 'RESOLVED' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
+                  ${p.status}
+                </span>
+                ${p.status !== 'RESOLVED'
+                  ? `<button onclick="markResolved(${p.id})" class="mt-2 block px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-[11px]">Verify Fix</button>`
+                  : `<div class="mt-1 text-emerald-400 font-semibold">✓ Cleared</div>`}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } catch (err) {
+        console.error('Sync error:', err);
+      }
+    }
+
+    loadLedger();
+    setInterval(loadLedger, 2500);
+
+    // --- Simultaneous Camera + YOLOv8 AI Module (Zero Hardware Conflict) ---
+    let citizenStream = null;
+    let citizenCoords = { lat: 20.21983, lon: 85.73739 };
+    let yoloLoopTimer = null;
+    let yoloBusy = false;
+
+    function lockCitizenGPS() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          citizenCoords.lat = Number(pos.coords.latitude.toFixed(6));
+          citizenCoords.lon = Number(pos.coords.longitude.toFixed(6));
+          const el = document.getElementById('citizenGpsStatus');
+          if (el) el.textContent = `GPS Locked: ${citizenCoords.lat}, ${citizenCoords.lon} (±${Math.round(pos.coords.accuracy)}m)`;
+        },
+        () => {
+          const el = document.getElementById('citizenGpsStatus');
+          if (el) el.textContent = `GPS Fallback: ${citizenCoords.lat}, ${citizenCoords.lon}`;
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    async function startCitizenCamera() {
+      const wrap = document.getElementById('citizenCamWrap');
+      wrap.classList.remove('hidden');
+      wrap.classList.add('grid');
+      lockCitizenGPS();
+
+      if (citizenStream) return;
+
+      try {
+        citizenStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        const video = document.getElementById('citizenVideo');
+        video.srcObject = citizenStream;
+        await video.play();
+        document.getElementById('snapCitizenBtn').disabled = false;
+      } catch (err) {
+        alert('Could not open webcam (' + err.name + '): ' + err.message);
+      }
+    }
+
+    async function toggleSimultaneousYolo() {
+      const btn = document.getElementById('toggleYoloBtn');
+      const banner = document.getElementById('yoloStatusBanner');
+
+      if (yoloLoopTimer) {
+        clearInterval(yoloLoopTimer);
+        yoloLoopTimer = null;
+        btn.textContent = '🤖 Enable Live YOLOv8 AI';
+        banner.textContent = 'YOLOv8 AI Paused (Camera remains open)';
+        const ov = document.getElementById('yoloOverlayCanvas');
+        ov.getContext('2d').clearRect(0, 0, ov.width, ov.height);
+        return;
+      }
+
+      await startCitizenCamera();
+      btn.textContent = '⏸ Pause YOLOv8 AI';
+      banner.textContent = 'YOLOv8 AI + Camera Running Simultaneously...';
+
+      yoloLoopTimer = setInterval(async () => {
+        if (yoloBusy) return;
+        const video = document.getElementById('citizenVideo');
+        if (!video || !video.videoWidth) return;
+
+        yoloBusy = true;
+        try {
+          const offscreen = document.getElementById('citizenCanvas');
+          offscreen.width = 640;
+          offscreen.height = 480;
+          offscreen.getContext('2d').drawImage(video, 0, 0, 640, 480);
+          const image_base64 = offscreen.toDataURL('image/jpeg', 0.75);
+
+          const res = await fetch('http://localhost:5000/analyze_frame', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              image_base64,
+              latitude: citizenCoords.lat,
+              longitude: citizenCoords.lon
+            })
+          });
+          const data = await res.json();
+
+          const overlay = document.getElementById('yoloOverlayCanvas');
+          const octx = overlay.getContext('2d');
+          octx.clearRect(0, 0, overlay.width, overlay.height);
+
+          (data.detections || []).forEach(d => {
+            octx.strokeStyle = '#ef4444';
+            octx.lineWidth = 3;
+            octx.strokeRect(d.x1, d.y1, d.x2 - d.x1, d.y2 - d.y1);
+            octx.fillStyle = '#ef4444';
+            octx.font = 'bold 15px monospace';
+            octx.fillText(`POTHOLE (${d.severity}) ${Math.round(d.confidence * 100)}%`, d.x1, Math.max(d.y1 - 8, 18));
+          });
+
+          if (data.auto_filed) {
+            banner.textContent = '✅ YOLOv8 Auto-Filed New Complaint & PDF! (Both still running)';
+            loadLedger();
+          } else if (data.detections && data.detections.length > 0) {
+            banner.textContent = `🔍 Pothole locked (${data.streak}/3 frames)...`;
+          } else {
+            banner.textContent = '🟢 YOLOv8 AI + Camera Active — Scanning road surface...';
+          }
+        } catch (err) {
+          banner.textContent = '⚠️ Start "python detector.py" in PowerShell to receive AI boxes';
+        } finally {
+          yoloBusy = false;
+        }
+      }, 350);
+    }
+
+    function stopCitizenCamera() {
+      if (yoloLoopTimer) {
+        clearInterval(yoloLoopTimer);
+        yoloLoopTimer = null;
+        document.getElementById('toggleYoloBtn').textContent = '🤖 Enable Live YOLOv8 AI';
+      }
+      if (citizenStream) {
+        citizenStream.getTracks().forEach(t => t.stop());
+        citizenStream = null;
+      }
+      const wrap = document.getElementById('citizenCamWrap');
+      wrap.classList.add('hidden');
+      wrap.classList.remove('grid');
+      document.getElementById('snapCitizenBtn').disabled = true;
+    }
+
+    async function submitCitizenCanvas(canvas, btnToReset, originalLabel) {
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.70)';
+      ctx.fillRect(0, canvas.height - 32, canvas.width, 32);
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 14px monospace';
+      ctx.fillText(`CITIZEN GEO-PROOF | GPS: ${citizenCoords.lat}, ${citizenCoords.lon}`, 12, canvas.height - 11);
+
+      const image_base64 = canvas.toDataURL('image/jpeg', 0.85);
+      const severity = document.getElementById('citizenSeverity').value;
+
+      try {
+        const res = await fetch('/api/v1/telemetry', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            latitude: citizenCoords.lat,
+            longitude: citizenCoords.lon,
+            severity,
+            confidence: 0.90,
+            image_base64
+          })
+        });
+        const data = await res.json();
+        alert(data.message || 'Complaint submitted!');
+        loadLedger();
+      } catch (err) {
+        alert('Failed to submit report: ' + err.message);
+      } finally {
+        if (btnToReset) {
+          btnToReset.disabled = false;
+          btnToReset.textContent = originalLabel;
+        }
+      }
+    }
+
+    async function captureAndSubmitPothole() {
+      const video = document.getElementById('citizenVideo');
+      if (!video.videoWidth) {
+        alert('Camera stream is not ready yet. Wait 1 second and try again.');
+        return;
+      }
+      const canvas = document.getElementById('citizenCanvas');
+      canvas.width = 640;
+      canvas.height = 480;
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      const btn = document.getElementById('snapCitizenBtn');
+      btn.disabled = true;
+      btn.textContent = 'Generating PDF...';
+      await submitCitizenCanvas(canvas, btn, '⚡ Manual Snap & File');
+    }
+
+    function handleCitizenFilePhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      lockCitizenGPS();
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = async function() {
+          const canvas = document.getElementById('citizenCanvas');
+          canvas.width = 640;
+          canvas.height = 480;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          await submitCitizenCanvas(canvas, null, '');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  </script>
+</body>
+</html>
