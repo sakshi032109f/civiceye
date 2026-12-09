@@ -6,6 +6,7 @@
   <title>CivicEye — All-India Road Audit & Anti-Corruption Grid</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     body { background: #060a12; color: #e2e8f0; font-family: 'Inter', system-ui, sans-serif; }
@@ -209,6 +210,76 @@
             GPS Ready (20.21983, 85.73739) — Updating live...
           </div>
           <canvas id="citizenCanvas" class="hidden"></canvas>
+        </div>
+      </div>
+    </section>
+ <!-- State, Region & Past-Month Complaint Analytics Graph -->
+    <section class="glass rounded-2xl p-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-sky-400">
+            📊 Regional &amp; State Complaint Analytics (Past 30 Days)
+          </h2>
+          <p class="text-xs text-slate-400">
+            Live breakdown of complaints logged and dispatched to authorities by Indian State/Region over the past month.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="regionFilterSelect" class="text-xs text-slate-400 font-semibold">Filter State / Region:</label>
+          <select id="regionFilterSelect" onchange="updateAnalyticsCharts()"
+            class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-sky-300 font-medium focus:outline-none focus:border-sky-400">
+            <option value="ALL">All India (All States &amp; Regions)</option>
+            <option value="Odisha (Bhubaneswar / NH-16)">Odisha (Bhubaneswar / NH-16)</option>
+            <option value="Delhi NCR">Delhi NCR</option>
+            <option value="Maharashtra & Goa">Maharashtra &amp; Goa</option>
+            <option value="Karnataka (Bengaluru)">Karnataka (Bengaluru)</option>
+            <option value="Tamil Nadu & Puducherry">Tamil Nadu &amp; Puducherry</option>
+            <option value="Telangana (Hyderabad)">Telangana (Hyderabad)</option>
+            <option value="Kerala">Kerala</option>
+            <option value="Gujarat">Gujarat</option>
+            <option value="Rajasthan">Rajasthan</option>
+            <option value="Madhya Pradesh & Chhattisgarh">Madhya Pradesh &amp; Chhattisgarh</option>
+            <option value="Uttar Pradesh">Uttar Pradesh</option>
+            <option value="Bihar">Bihar</option>
+            <option value="West Bengal">West Bengal</option>
+            <option value="Jharkhand">Jharkhand</option>
+            <option value="Punjab, Haryana & HP">Punjab, Haryana &amp; HP</option>
+            <option value="Uttarakhand">Uttarakhand</option>
+            <option value="Jammu & Kashmir">Jammu &amp; Kashmir</option>
+            <option value="Assam & North-East">Assam &amp; North-East</option>
+            <option value="National HQ / Custom Authority">National HQ / Custom Authority</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-slate-950/90 p-4 rounded-xl border border-slate-800">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400">
+              📅 Past Month Daily Trend (Last 30 Days)
+            </h3>
+            <span id="monthTotalBadge" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[11px] font-mono">
+              0 Complaints
+            </span>
+          </div>
+          <div class="h-60">
+            <canvas id="monthlyTrendChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/90 p-4 rounded-xl border border-slate-800">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">
+              🗺️ Complaints Sent by State &amp; Region
+            </h3>
+            <span id="regionSummaryBadge" class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[11px] font-mono">
+              Live Sync
+            </span>
+          </div>
+          <div class="h-60">
+            <canvas id="regionBarChart"></canvas>
+          </div>
         </div>
       </div>
     </section>
@@ -542,10 +613,190 @@
           `;
         }).join('');
       } catch (err) {
+cachedLedgerRows = rows;
+        updateAnalyticsCharts();
         console.error('Sync error:', err);
       }
     }
+   // --- Regional, State & Past-Month Complaint Analytics Charts ---
+    let cachedLedgerRows = [];
+    let monthlyTrendChartInstance = null;
+    let regionBarChartInstance = null;
 
+    function detectComplaintRegion(p) {
+      const log = (p.dispatch_log || '').toLowerCase();
+      if (log.includes('roodisha@nhai.org')) return 'Odisha (Bhubaneswar / NH-16)';
+      if (log.includes('rodelhi@nhai.org')) return 'Delhi NCR';
+      if (log.includes('romumbai@nhai.org')) return 'Maharashtra & Goa';
+      if (log.includes('robangalore@nhai.org')) return 'Karnataka (Bengaluru)';
+      if (log.includes('rochennai@nhai.org')) return 'Tamil Nadu & Puducherry';
+      if (log.includes('rohyderabad@nhai.org')) return 'Telangana (Hyderabad)';
+      if (log.includes('rokerala@nhai.org')) return 'Kerala';
+      if (log.includes('rogujarat@nhai.org')) return 'Gujarat';
+      if (log.includes('rojaipur@nhai.org')) return 'Rajasthan';
+      if (log.includes('robhopal@nhai.org')) return 'Madhya Pradesh & Chhattisgarh';
+      if (log.includes('rolucknow@nhai.org') || log.includes('rowestup@nhai.org')) return 'Uttar Pradesh';
+      if (log.includes('ropatna@nhai.org')) return 'Bihar';
+      if (log.includes('rokolkatta@nhai.org')) return 'West Bengal';
+      if (log.includes('ranchi@nhai.org')) return 'Jharkhand';
+      if (log.includes('rochandigarh@nhai.org')) return 'Punjab, Haryana & HP';
+      if (log.includes('routtarakhand@nhai.org')) return 'Uttarakhand';
+      if (log.includes('rojammu@nhai.org')) return 'Jammu & Kashmir';
+      if (log.includes('roghy@nhai.org')) return 'Assam & North-East';
+      if (log.includes('secy-road@nic.in') || log.includes('@')) return 'National HQ / Custom Authority';
+
+      // Fallback by GPS bounding box if complaint is logged but not yet mailed
+      const lat = Number(p.latitude || 0);
+      const lon = Number(p.longitude || 0);
+      if (lat >= 17.7 && lat <= 22.6 && lon >= 81.3 && lon <= 87.5) return 'Odisha (Bhubaneswar / NH-16)';
+      if (lat >= 28.4 && lat <= 28.9 && lon >= 76.8 && lon <= 77.5) return 'Delhi NCR';
+      if (lat >= 15.6 && lat <= 22.0 && lon >= 72.6 && lon <= 80.9) return 'Maharashtra & Goa';
+      if (lat >= 11.5 && lat <= 18.4 && lon >= 74.0 && lon <= 78.5) return 'Karnataka (Bengaluru)';
+      return 'Odisha (Bhubaneswar / NH-16)';
+    }
+
+    function updateAnalyticsCharts() {
+      const selectedRegion = document.getElementById('regionFilterSelect').value;
+      const now = new Date();
+      const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+
+      // Build last 30 days labels (YYYY-MM-DD)
+      const dayKeys = [];
+      const dayLabels = [];
+      for (let i = 29; i >= 0; i--) {
+        const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
+        const key = d.toISOString().slice(0, 10);
+        dayKeys.push(key);
+        dayLabels.push(d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }));
+      }
+
+      const dailyLogged = new Array(30).fill(0);
+      const dailySent = new Array(30).fill(0);
+      const regionLoggedMap = {};
+      const regionSentMap = {};
+
+      cachedLedgerRows.forEach(p => {
+        const reg = detectComplaintRegion(p);
+        const createdDate = new Date(p.created_at);
+        const isSent = Boolean(p.dispatch_log && p.dispatch_log.trim().length > 0);
+
+        // Aggregate by region (past 30 days)
+        if (!isNaN(createdDate) && createdDate >= thirtyDaysAgo) {
+          regionLoggedMap[reg] = (regionLoggedMap[reg] || 0) + 1;
+          if (isSent) {
+            regionSentMap[reg] = (regionSentMap[reg] || 0) + 1;
+          }
+
+          if (selectedRegion === 'ALL' || reg === selectedRegion) {
+            const key = createdDate.toISOString().slice(0, 10);
+            const idx = dayKeys.indexOf(key);
+            if (idx !== -1) {
+              dailyLogged[idx] += 1;
+              if (isSent) dailySent[idx] += 1;
+            }
+          }
+        }
+      });
+
+      const totalFiltered = dailyLogged.reduce((a, b) => a + b, 0);
+      const sentFiltered = dailySent.reduce((a, b) => a + b, 0);
+      document.getElementById('monthTotalBadge').textContent = `${totalFiltered} Logged · ${sentFiltered} Sent`;
+
+      const regionNames = Object.keys(regionLoggedMap);
+      if (regionNames.length === 0) {
+        regionNames.push('Odisha (Bhubaneswar / NH-16)');
+        regionLoggedMap['Odisha (Bhubaneswar / NH-16)'] = 0;
+        regionSentMap['Odisha (Bhubaneswar / NH-16)'] = 0;
+      }
+      document.getElementById('regionSummaryBadge').textContent = `${regionNames.length} Active Region(s)`;
+
+      // 1. Past 30 Days Daily Line/Bar Chart
+      const trendCtx = document.getElementById('monthlyTrendChart').getContext('2d');
+      if (monthlyTrendChartInstance) {
+        monthlyTrendChartInstance.data.labels = dayLabels;
+        monthlyTrendChartInstance.data.datasets[0].data = dailyLogged;
+        monthlyTrendChartInstance.data.datasets[1].data = dailySent;
+        monthlyTrendChartInstance.update('none');
+      } else {
+        monthlyTrendChartInstance = new Chart(trendCtx, {
+          type: 'line',
+          data: {
+            labels: dayLabels,
+            datasets: [
+              {
+                label: 'Complaints Logged',
+                data: dailyLogged,
+                borderColor: '#38bdf8',
+                backgroundColor: 'rgba(56, 189, 248, 0.18)',
+                fill: true,
+                tension: 0.3,
+                borderWidth: 2
+              },
+              {
+                label: 'Sent to Authority',
+                data: dailySent,
+                borderColor: '#10b981',
+                backgroundColor: 'rgba(16, 185, 129, 0.25)',
+                fill: true,
+                tension: 0.3,
+                borderWidth: 2
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+            scales: {
+              x: { ticks: { color: '#94a3b8', maxTicksLimit: 8, font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } },
+              y: { beginAtZero: true, ticks: { color: '#94a3b8', stepSize: 1, font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } }
+            }
+          }
+        });
+      }
+
+      // 2. State / Region Comparison Bar Chart
+      const regCtx = document.getElementById('regionBarChart').getContext('2d');
+      const regLoggedData = regionNames.map(r => regionLoggedMap[r] || 0);
+      const regSentData = regionNames.map(r => regionSentMap[r] || 0);
+
+      if (regionBarChartInstance) {
+        regionBarChartInstance.data.labels = regionNames;
+        regionBarChartInstance.data.datasets[0].data = regLoggedData;
+        regionBarChartInstance.data.datasets[1].data = regSentData;
+        regionBarChartInstance.update('none');
+      } else {
+        regionBarChartInstance = new Chart(regCtx, {
+          type: 'bar',
+          data: {
+            labels: regionNames,
+            datasets: [
+              {
+                label: 'Total Logged (30d)',
+                data: regLoggedData,
+                backgroundColor: '#f59e0b',
+                borderRadius: 6
+              },
+              {
+                label: 'Dispatched via Mail (30d)',
+                data: regSentData,
+                backgroundColor: '#10b981',
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+            scales: {
+              x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
+              y: { beginAtZero: true, ticks: { color: '#94a3b8', stepSize: 1, font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } }
+            }
+          }
+        });
+      }
+    }
     loadLedger();
     setInterval(loadLedger, 2500);
 
