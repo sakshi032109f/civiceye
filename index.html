@@ -1,0 +1,222 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicEye — Govt Authority Hierarchy &amp; Area Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen p-5">
+  <div class="max-w-7xl mx-auto space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <div>
+        <div class="text-xs font-mono uppercase tracking-wider text-sky-400">Stage 4 • Government Accountability &amp; ORTPSA Auto-Escalation</div>
+        <h1 class="text-2xl font-bold text-white mt-0.5">Authority Tracking &amp; Area Pothole Action Ledger</h1>
+        <p class="text-sm text-slate-400">Search any area to check detected potholes, assigned officers (JE → AEE → EE → SE), escalation level, and actions taken.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Live Escalation Sync</span>
+      </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center">
+      <div class="flex-1">
+        <label class="block text-xs text-slate-400 mb-1">Search by Area Name, Road, or Complaint ID</label>
+        <input id="searchInput" type="text" oninput="renderAreas()"
+          placeholder="Try: Patia, Saheed Nagar, Jaydev Vihar, Khandagiri, Baramunda, CE-2026-104..."
+          class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 text-sm" />
+      </div>
+      <div class="flex items-end gap-2">
+        <select id="levelFilter" onchange="renderAreas()" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-slate-200 text-sm">
+          <option value="ALL">All Escalation Levels</option>
+          <option value="1">Level 1 — JE (Field Inspection)</option>
+          <option value="2">Level 2 — AEE (Sub-Division)</option>
+          <option value="3">Level 3 — EE (Division Office)</option>
+          <option value="4">Level 4 — SE / Chief Engineer (Vigilance)</option>
+        </select>
+        <button onclick="document.getElementById('searchInput').value=''; document.getElementById('levelFilter').value='ALL'; renderAreas();"
+          class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200">
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- Summary KPIs -->
+    <div id="kpiGrid" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+
+    <!-- Area Results Container -->
+    <div id="areaList" class="space-y-5"></div>
+  </div>
+
+  <script>
+    const AREAS = [
+      {
+        id: "CE-2026-104",
+        area: "Patia — KIIT Square to Infocity Road",
+        ward: "BMC Ward 3 / PWD Div-II",
+        detected: 18,
+        repaired: 7,
+        pending: 11,
+        currentLevel: 3,
+        status: "Escalated to EE (SLA Breached at AEE)",
+        actionTaken: "Bitumen core sample ordered (VG-30 mismatch suspected). Contractor issued 48-hr DLP show-cause notice; Rs. 1.4 Lakh bill withheld.",
+        lastUpdated: "20 Dec 2026, 09:40 AM",
+        officers: [
+          { level: 1, role: "Junior Engineer (JE)", name: "R. K. Mohanty", office: "Section-II, Patia", contact: "je.patia@works.odisha.gov.in", state: "Overdue", note: "Marked site inspected; repair not completed within 72 hrs." },
+          { level: 2, role: "Assistant Executive Engineer (AEE)", name: "S. Panda", office: "Sub-Division IV, Chandrasekharpur", contact: "aee.cspur@works.odisha.gov.in", state: "Escalated", note: "Failed to verify contractor patchwork within 5 days." },
+          { level: 3, role: "Executive Engineer (EE)", name: "A. K. Dash", office: "R&B Division-II, Bhubaneswar", contact: "ee.div2@works.odisha.gov.in", state: "Active Now", note: "Ordered core-cut thickness audit & withheld running bill." },
+          { level: 4, role: "Superintending Engineer (SE)", name: "P. Tripathy", office: "Central Circle, Bhubaneswar", contact: "se.central@works.odisha.gov.in", state: "Queued", note: "Auto-escalates on 24 Dec 2026 if unresolved." }
+        ]
+      },
+      {
+        id: "CE-2026-119",
+        area: "Saheed Nagar — Janpath Service Lane",
+        ward: "BMC Ward 30 / Municipal Engg.",
+        detected: 9,
+        repaired: 9,
+        pending: 0,
+        currentLevel: 2,
+        status: "Resolved & AI-Verified",
+        actionTaken: "Cold-mix + hot-mix patchwork completed by contractor under DLP warranty (zero extra govt billing). Fresh GPS photo verified via YOLOv8.",
+        lastUpdated: "19 Dec 2026, 06:15 PM",
+        officers: [
+          { level: 1, role: "Junior Engineer (JE)", name: "M. Nayak", office: "Ward 30 Engineering Cell", contact: "je.ward30@bmc.gov.in", state: "Completed", note: "Supervised patchwork & uploaded GPS proof." },
+          { level: 2, role: "Assistant Executive Engineer (AEE)", name: "D. Behera", office: "Zone-IV Sub-Division", contact: "aee.zone4@bmc.gov.in", state: "Closed", note: "Verified SHA-256 matched before/after closure." },
+          { level: 3, role: "Executive Engineer (EE)", name: "S. K. Sahoo", office: "BMC Central Division", contact: "ee.central@bmc.gov.in", state: "Not Needed", note: "Closed within SLA; no escalation triggered." },
+          { level: 4, role: "Superintending Engineer (SE)", name: "P. Tripathy", office: "Chief Engineer Oversight", contact: "ce.urban@odisha.gov.in", state: "Not Needed", note: "Logged in monthly zero-delay scorecard." }
+        ]
+      },
+      {
+        id: "CE-2026-132",
+        area: "Khandagiri — NH-16 Service Road Junction",
+        ward: "BMC Ward 49 / NHAI + PWD",
+        detected: 24,
+        repaired: 4,
+        pending: 20,
+        currentLevel: 4,
+        status: "Critical — Raised to SE / Vigilance",
+        actionTaken: "Repeated failure within 4 months of laying (substandard 22mm BC vs 40mm promised). File escalated to SE & Technical Vigilance for blacklisting review.",
+        lastUpdated: "20 Dec 2026, 10:12 AM",
+        officers: [
+          { level: 1, role: "Junior Engineer (JE)", name: "B. Jena", office: "Section-V, Khandagiri", contact: "je.khg@works.odisha.gov.in", state: "Overdue", note: "4 minor patches done; 20 major potholes pending." },
+          { level: 2, role: "Assistant Executive Engineer (AEE)", name: "K. Rout", office: "Sub-Division I, Khandagiri", contact: "aee.khg@works.odisha.gov.in", state: "Overdue", note: "Delay attributed to contractor asphalt plant shortage." },
+          { level: 3, role: "Executive Engineer (EE)", name: "R. Swain", office: "R&B Division-I, Bhubaneswar", contact: "ee.div1@works.odisha.gov.in", state: "Escalated", note: "Recommended forfeiture of performance security deposit." },
+          { level: 4, role: "Superintending Engineer (SE)", name: "N. Mishra", office: "Vigilance & Quality Control Circle", contact: "se.qc@works.odisha.gov.in", state: "Active Now", note: "Joint forensic inspection scheduled within 48 hrs." }
+        ]
+      },
+      {
+        id: "CE-2026-145",
+        area: "Jaydev Vihar — Nandankanan Road Stretch",
+        ward: "BMC Ward 26 / PWD Div-III",
+        detected: 12,
+        repaired: 5,
+        pending: 7,
+        currentLevel: 1,
+        status: "Assigned to Field JE",
+        actionTaken: "Barricading & temporary WMM filling completed. Hot-mix machine scheduled for tonight's night-shift window (11:00 PM – 4:00 AM).",
+        lastUpdated: "20 Dec 2026, 08:25 AM",
+        officers: [
+          { level: 1, role: "Junior Engineer (JE)", name: "T. Biswal", office: "Section-III, Jaydev Vihar", contact: "je.jv@works.odisha.gov.in", state: "Active Now", note: "Work order issued; night repair crew booked." },
+          { level: 2, role: "Assistant Executive Engineer (AEE)", name: "P. Kar", office: "Sub-Division II, Nayapalli", contact: "aee.nayapalli@works.odisha.gov.in", state: "Monitoring", note: "SLA deadline: 22 Dec 2026." },
+          { level: 3, role: "Executive Engineer (EE)", name: "A. K. Dash", office: "R&B Division-II, Bhubaneswar", contact: "ee.div2@works.odisha.gov.in", state: "Queued", note: "Auto-escalates only if Level 2 misses SLA." },
+          { level: 4, role: "Superintending Engineer (SE)", name: "P. Tripathy", office: "Central Circle, Bhubaneswar", contact: "se.central@works.odisha.gov.in", state: "Queued", note: "No action required yet." }
+        ]
+      }
+    ];
+
+    function badgeClass(state) {
+      if (state === 'Active Now') return 'bg-sky-500/20 text-sky-300 border-sky-500/40';
+      if (state === 'Completed' || state === 'Closed') return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+      if (state === 'Overdue' || state === 'Escalated') return 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+      return 'bg-slate-800 text-slate-400 border-slate-700';
+    }
+
+    function renderAreas() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const lvl = document.getElementById('levelFilter').value;
+
+      const filtered = AREAS.filter(a => {
+        const matchText = !q || a.area.toLowerCase().includes(q) || a.id.toLowerCase().includes(q) || a.ward.toLowerCase().includes(q);
+        const matchLvl = lvl === 'ALL' || String(a.currentLevel) === lvl;
+        return matchText && matchLvl;
+      });
+
+      const totDetected = filtered.reduce((s, a) => s + a.detected, 0);
+      const totRepaired = filtered.reduce((s, a) => s + a.repaired, 0);
+      const totPending = filtered.reduce((s, a) => s + a.pending, 0);
+      const totHighEsc = filtered.filter(a => a.currentLevel >= 3).length;
+
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <div class="text-xs text-slate-400">Potholes Detected</div>
+          <div class="text-2xl font-bold text-white mt-1">${totDetected}</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <div class="text-xs text-slate-400">Repaired &amp; Verified</div>
+          <div class="text-2xl font-bold text-emerald-400 mt-1">${totRepaired}</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <div class="text-xs text-slate-400">Pending Action</div>
+          <div class="text-2xl font-bold text-amber-400 mt-1">${totPending}</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <div class="text-xs text-slate-400">Escalated to EE / SE</div>
+          <div class="text-2xl font-bold text-rose-400 mt-1">${totHighEsc}</div>
+        </div>
+      `;
+
+      if (!filtered.length) {
+        document.getElementById('areaList').innerHTML = `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-slate-400 text-sm">No matching area or complaint ID found. Try searching "Patia", "Khandagiri", or "Saheed Nagar".</div>`;
+        return;
+      }
+
+      document.getElementById('areaList').innerHTML = filtered.map(a => `
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+          <div class="p-5 flex flex-wrap items-start justify-between gap-4 border-b border-slate-800">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-sky-300 font-mono text-xs">${a.id}</span>
+                <span class="text-xs text-slate-400">${a.ward}</span>
+              </div>
+              <h2 class="text-lg font-bold text-white mt-1">${a.area}</h2>
+              <p class="text-xs text-slate-400 mt-1">Last updated: ${a.lastUpdated}</p>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs font-semibold">
+              <span class="px-3 py-1.5 rounded-full bg-slate-800 text-slate-200 border border-slate-700">Detected: ${a.detected}</span>
+              <span class="px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Fixed: ${a.repaired}</span>
+              <span class="px-3 py-1.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Pending: ${a.pending}</span>
+              <span class="px-3 py-1.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">Raised to Level ${a.currentLevel}</span>
+            </div>
+          </div>
+
+          <div class="px-5 py-3 bg-slate-950/60 border-b border-slate-800 text-sm">
+            <span class="font-semibold text-sky-300">Action Taken:</span>
+            <span class="text-slate-200"> ${a.actionTaken}</span>
+          </div>
+
+          <div class="p-5 grid grid-cols-1 md:grid-cols-4 gap-3">
+            ${a.officers.map(o => `
+              <div class="rounded-xl p-3.5 border ${o.level === a.currentLevel ? 'border-sky-500 bg-sky-950/20' : 'border-slate-800 bg-slate-950/50'}">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="text-[11px] font-mono text-slate-400">LEVEL ${o.level}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${badgeClass(o.state)}">${o.state}</span>
+                </div>
+                <div class="text-xs font-bold text-white">${o.role}</div>
+                <div class="text-sm font-semibold text-sky-300 mt-0.5">${o.name}</div>
+                <div class="text-[11px] text-slate-400">${o.office}</div>
+                <div class="text-[11px] text-slate-500 font-mono truncate">${o.contact}</div>
+                <div class="text-[11px] text-slate-300 mt-2 pt-2 border-t border-slate-800/80">${o.note}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    renderAreas();
+  </script>
+</body>
+</html>
