@@ -1,0 +1,38 @@
+[
+  {
+    "id": "OBJ-104",
+    "project_id": "TND-OD-2026-084",
+    "citizen_name": "Anonymous Citizen (Verified GPS)",
+    "category": "Early Pothole / Rapid Surface Degradation",
+    "statement": "low quality cement",
+    "timestamp": "11/12/2026, 1:36:04 pm",
+    "upvotes": 1
+  },
+  {
+    "id": "OBJ-103",
+    "project_id": "TND-OD-2026-084",
+    "citizen_name": "Anonymous Citizen (Verified GPS)",
+    "category": "Early Pothole / Rapid Surface Degradation",
+    "statement": "low quality cement",
+    "timestamp": "11/12/2026, 1:35:49 pm",
+    "upvotes": 1
+  },
+  {
+    "id": "OBJ-101",
+    "project_id": "TND-OD-2026-084",
+    "citizen_name": "R. Mohanty (Local Commuter & Civil Engineer)",
+    "category": "Substandard Bitumen / Thin Layer",
+    "statement": "Top BC layer measured barely 22mm near Palasuni junction instead of 40mm specified in tender; loose aggregate visible within 10 days of laying.",
+    "timestamp": "02 Dec 2026, 05:15 PM",
+    "upvotes": 19
+  },
+  {
+    "id": "OBJ-102",
+    "project_id": "TND-OD-2026-119",
+    "citizen_name": "S. Das (Ward-12 Resident)",
+    "category": "Paving During Waterlogging",
+    "statement": "Contractor laid tack coat and bituminous mix on damp base at 11 PM without drying surface near Jaydev Vihar.",
+    "timestamp": "10 Dec 2026, 09:40 AM",
+    "upvotes": 14
+  }
+]

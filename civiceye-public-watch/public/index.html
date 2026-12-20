@@ -1,0 +1,217 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicEye Public Watch - Citizen Road Construction & Tender Transparency Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-6 font-sans">
+  <div class="max-w-7xl mx-auto">
+    <!-- Top Banner -->
+    <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950/60 border border-slate-800 rounded-2xl p-6 mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-mono uppercase tracking-wider px-2.5 py-1 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            Citizen Right-to-Inspect Portal
+          </span>
+          <span class="text-xs font-mono uppercase tracking-wider px-2.5 py-1 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">
+            Integrated with CivicEye AI (Port 3000 &amp; 4000)
+          </span>
+        </div>
+        <h1 class="text-2xl md:text-3xl font-bold text-white mt-2">
+          CivicEye Public Watch: Live Road Construction &amp; Tender Transparency
+        </h1>
+        <p class="text-sm text-slate-300 mt-1 max-w-3xl">
+          Inspect ongoing road tenders <strong>while construction is happening</strong>—see what bitumen &amp; material grade the contractor was paid to use, why the government selected that contractor, and file public objections before the road degrades.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2.5 shrink-0">
+        <a href="http://localhost:3000" target="_blank" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-sky-300 border border-slate-700">
+          CivicEye AI Capture (3000)
+        </a>
+        <a href="http://localhost:4000" target="_blank" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-amber-300 border border-slate-700">
+          Contractor DLP Audit (4000)
+        </a>
+        <button onclick="loadWatch()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">
+          Sync CivicEye Feed
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Layout: Projects Left (2 cols) + Speak Against It Form Right (1 col) -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div id="projectsContainer" class="lg:col-span-2 space-y-6"></div>
+
+      <!-- Speak Against It / Citizen Objection Panel -->
+      <div class="lg:col-span-1">
+        <div class="bg-slate-900 border border-rose-500/40 rounded-2xl p-5 sticky top-6 shadow-xl">
+          <span class="text-xs font-mono uppercase px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">
+            Public Whistleblower Window
+          </span>
+          <h2 class="text-lg font-bold text-white mt-2">Speak Against Substandard Work</h2>
+          <p class="text-xs text-slate-400 mt-1">
+            Spot thin bitumen, paving in rain, or a biased tender? Log a public objection directly onto the project's immutable audit record.
+          </p>
+
+          <form id="objectionForm" onsubmit="submitObjection(event)" class="mt-4 space-y-3 text-xs">
+            <div>
+              <label class="block text-slate-300 font-semibold mb-1">Select Road Tender</label>
+              <select id="projectSelect" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-sky-500">
+                <option value="TND-OD-2026-084">TND-OD-2026-084 (NH-16 Rasulgarh - Palasuni)</option>
+                <option value="TND-OD-2026-119">TND-OD-2026-119 (Jaydev Vihar - Nandankanan)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-slate-300 font-semibold mb-1">Violation / Objection Type</label>
+              <select id="categorySelect" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-sky-500">
+                <option>Substandard Bitumen / Thin Blacktop Layer</option>
+                <option>Paving Over Wet Surface / No Compaction</option>
+                <option>Biased Tender Selection / Unjustified L1 Award</option>
+                <option>Early Pothole / Rapid Surface Degradation</option>
+                <option>Missing Site Display Board / Unapproved Sub-Contracting</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-slate-300 font-semibold mb-1">Your Name / Role (Optional)</label>
+              <input id="citizenName" type="text" placeholder="e.g., A. Panda (Local Resident)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-sky-500" />
+            </div>
+
+            <div>
+              <label class="block text-slate-300 font-semibold mb-1">Field Observation &amp; Evidence Details *</label>
+              <textarea id="statementInput" rows="4" required placeholder="Describe what material/work issue you observed on site..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-sky-500"></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 rounded-lg bg-rose-600 hover:bg-rose-500 font-bold text-white text-sm transition">
+              Publish Public Objection &amp; Flag Tender
+            </button>
+          </form>
+
+          <div class="mt-4 p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] text-slate-400 leading-relaxed">
+            <strong class="text-sky-300">How CivicEye Enforces Accountability:</strong> If a road flagged here develops potholes detected by CivicEye YOLOv8 cameras (Port 3000), citizen objections serve as prior-notice proof to freeze contractor DLP payments.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function loadWatch() {
+      const container = document.getElementById('projectsContainer');
+      try {
+        const res = await fetch('/api/public-watch?t=' + Date.now());
+        const data = await res.json();
+
+        container.innerHTML = data.projects.map(p => {
+          const alertBanner = p.early_failure_detected
+            ? `<div class="p-3.5 rounded-xl bg-rose-950/60 border border-rose-500/60 flex items-center justify-between gap-3">
+                 <div>
+                   <div class="text-xs font-bold text-rose-300 uppercase">CivicEye AI Alert: Early Road Degradation Detected (${p.civiceye_detections.length} Pothole Ticket(s))</div>
+                   <div class="text-xs text-slate-200 mt-0.5">YOLOv8 dashcam evidence confirms this stretch degraded prematurely despite citizen warnings. Recommended action: <strong>Freeze Contractor DLP Release</strong>.</div>
+                 </div>
+                 <a href="http://localhost:4000" target="_blank" class="shrink-0 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white">Inspect Proof</a>
+               </div>`
+            : `<div class="p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/30 text-xs text-emerald-300">
+                 <strong>Active Construction Watch:</strong> No CivicEye pothole failures logged yet—citizens can inspect promised material specs below and report violations live.
+               </div>`;
+
+          const materialsHtml = p.promised_materials.map(m => `<li class="text-slate-200">• ${m}</li>`).join('');
+          const checklistHtml = p.citizen_checklist.map(c => `<li class="text-amber-200/90">✓ ${c}</li>`).join('');
+
+          const objectionsHtml = p.objections.length
+            ? p.objections.map(o => `
+                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold text-rose-300">${o.id} • ${o.category}</span>
+                    <button onclick="upvote('${o.id}')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-sky-300 font-semibold">
+                      ▲ Support (${o.upvotes || 1})
+                    </button>
+                  </div>
+                  <p class="text-xs text-slate-200 leading-relaxed">"${o.statement}"</p>
+                  <div class="text-[11px] text-slate-400">Filed by <strong>${o.citizen_name}</strong> • ${o.timestamp}</div>
+                </div>
+              `).join('')
+            : `<div class="text-xs text-slate-500">No citizen objections filed yet for this tender.</div>`;
+
+          return `
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-lg space-y-4">
+              <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-800 pb-4">
+                <div>
+                  <span class="text-xs font-mono text-sky-400">${p.project_id} • ${p.ward_zone}</span>
+                  <h2 class="text-xl font-bold text-white mt-0.5">${p.road_name}</h2>
+                  <p class="text-xs text-slate-400 mt-0.5">Contractor: <strong class="text-slate-200">${p.contractor}</strong> • Sanctioned Budget: <strong class="text-emerald-400">${p.budget}</strong></p>
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                  ${p.status}
+                </span>
+              </div>
+
+              ${alertBanner}
+
+              <!-- Why Govt Selected This Tender -->
+              <div class="p-4 rounded-xl bg-indigo-950/30 border border-indigo-500/30 space-y-1 text-xs">
+                <div class="font-bold text-indigo-300 uppercase tracking-wide">Government Tender Selection Basis &amp; Justification</div>
+                <div class="text-white font-semibold">Selection Method: ${p.selection_basis}</div>
+                <p class="text-slate-300 leading-relaxed">${p.govt_justification}</p>
+              </div>
+
+              <!-- Promised Materials vs Citizen Verification Checklist -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1.5">
+                  <div class="font-bold text-sky-300 uppercase tracking-wide">Promised Material &amp; Engineering Specs</div>
+                  <ul class="space-y-1 leading-relaxed">${materialsHtml}</ul>
+                </div>
+                <div class="p-4 rounded-xl bg-amber-950/20 border border-amber-500/30 space-y-1.5">
+                  <div class="font-bold text-amber-300 uppercase tracking-wide">Citizen On-Site Inspection Rights</div>
+                  <ul class="space-y-1 leading-relaxed">${checklistHtml}</ul>
+                </div>
+              </div>
+
+              <!-- Public Objections Feed -->
+              <div class="space-y-2 pt-1">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">
+                    Citizen Objections &amp; Public Warnings (${p.objection_count})
+                  </h3>
+                </div>
+                <div class="space-y-2">${objectionsHtml}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {
+        container.innerHTML = `<div class="text-rose-400">Error loading Public Watch portal: ${e.message}</div>`;
+      }
+    }
+
+    async function submitObjection(e) {
+      e.preventDefault();
+      const payload = {
+        project_id: document.getElementById('projectSelect').value,
+        category: document.getElementById('categorySelect').value,
+        citizen_name: document.getElementById('citizenName').value,
+        statement: document.getElementById('statementInput').value
+      };
+      const res = await fetch('/api/objections', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.ok) {
+        document.getElementById('statementInput').value = '';
+        loadWatch();
+      }
+    }
+
+    async function upvote(id) {
+      await fetch('/api/objections/' + id + '/upvote', { method: 'POST' });
+      loadWatch();
+    }
+
+    loadWatch();
+  </script>
+</body>
+</html>

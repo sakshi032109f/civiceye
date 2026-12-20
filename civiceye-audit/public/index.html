@@ -1,0 +1,142 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicEye - Contractor Procurement, Past Record & Material Quality Audit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-6 font-sans">
+  <div class="max-w-7xl mx-auto">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-6 mb-6">
+      <div>
+        <span class="text-xs font-mono uppercase tracking-wider px-2.5 py-1 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
+          Linked Read-Only to CivicEye Ledger
+        </span>
+        <h1 class="text-2xl font-bold text-white mt-2">Contractor Procurement, Past Track Record &amp; Material Quality Audit</h1>
+        <p class="text-sm text-slate-400 mt-1">
+          Full forensic breakdown: who built the road, tender award basis &amp; justification, contractor past record, accepted vs. actual build time, failure interval, and bitumen material audit.
+        </p>
+      </div>
+      <div class="flex gap-3">
+        <a href="http://localhost:3000" target="_blank" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm text-sky-300 border border-slate-700">
+          Open Original CivicEye (Port 3000)
+        </a>
+        <button onclick="loadAudit()" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-sm font-semibold text-white">
+          Sync Latest Complaints
+        </button>
+      </div>
+    </div>
+
+    <div id="auditGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+  </div>
+
+  <script>
+    function val(v, fallback) {
+      return (v !== undefined && v !== null && v !== '') ? v : fallback;
+    }
+
+    async function loadAudit() {
+      const grid = document.getElementById('auditGrid');
+      try {
+        const res = await fetch('/api/audit-reports?t=' + Date.now());
+        const data = await res.json();
+
+        if (!data.reports || data.reports.length === 0) {
+          grid.innerHTML = '<div class="col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-10 text-center text-slate-400">No complaints found in CivicEye yet.</div>';
+          return;
+        }
+
+        grid.innerHTML = data.reports.map(r => {
+          const lat = Number(val(r.latitude, 20.2961)).toFixed(5);
+          const lng = Number(val(r.longitude, 85.8245)).toFixed(5);
+          const imgHtml = r.image_url
+            ? `<img src="${r.image_url}" class="w-full h-52 object-cover border-b border-slate-800" />`
+            : `<div class="w-full h-40 bg-slate-800 flex items-center justify-center text-slate-500">No Proof Photo</div>`;
+
+          return `
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-lg flex flex-col">
+              <div class="relative">
+                ${imgHtml}
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-slate-950/90 text-sky-300 font-mono text-xs border border-slate-700">
+                  ${r.ticket} - ${val(r.severity, 'MEDIUM')}
+                </span>
+                <span class="absolute top-3 right-3 px-2.5 py-1 rounded-md bg-rose-500/90 text-white font-semibold text-xs">
+                  Re-appeared in ${r.reappeared_after_days} Days
+                </span>
+              </div>
+
+              <div class="px-5 py-3 bg-slate-950/90 border-b border-slate-800 space-y-1">
+                <div class="text-sm font-bold text-white">ROAD: ${r.road_name}</div>
+                <div class="text-xs text-slate-300 flex items-center justify-between">
+                  <span><strong>Location:</strong> ${val(r.location, 'NH-16 Corridor, Odisha')}</span>
+                  <span class="font-mono text-sky-400">${lat}, ${lng}</span>
+                </div>
+              </div>
+
+              <div class="p-5 space-y-3 text-xs flex-1">
+                <div class="grid grid-cols-1 gap-2 bg-slate-950/50 p-3.5 rounded-xl border border-slate-800/80">
+                  <div class="flex justify-between gap-4 border-b border-slate-800 pb-1.5">
+                    <span class="text-slate-400">Constructed By</span>
+                    <span class="font-semibold text-sky-300 text-right">${r.contractor_name}</span>
+                  </div>
+                  <div class="flex justify-between gap-4 border-b border-slate-800 pb-1.5">
+                    <span class="text-slate-400">Tender ID &amp; Sanctioned Budget</span>
+                    <span class="font-mono text-emerald-400 font-bold text-right">${r.tender_code} | ${r.sanctioned_amount}</span>
+                  </div>
+                  <div class="flex justify-between gap-4 border-b border-slate-800 pb-1.5">
+                    <span class="text-slate-400">Tender Award Basis</span>
+                    <span class="text-indigo-300 font-semibold text-right">${r.tender_award_basis}</span>
+                  </div>
+                  <div class="pt-0.5">
+                    <span class="text-slate-400 block mb-0.5 font-semibold">Why Only This Contractor Was Selected:</span>
+                    <span class="text-slate-200 leading-relaxed">${r.why_this_contractor}</span>
+                  </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-amber-950/25 border border-amber-500/30 space-y-1">
+                  <div class="font-bold text-amber-300 uppercase tracking-wide">Contractor's Previous Track Record</div>
+                  <div class="text-slate-200 leading-relaxed">${r.contractor_previous_details}</div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-2 bg-slate-950/50 p-3.5 rounded-xl border border-slate-800/80">
+                  <div class="flex justify-between gap-4 border-b border-slate-800 pb-1.5">
+                    <span class="text-slate-400">Construction Time Period &amp; Status</span>
+                    <span class="text-slate-200 font-semibold text-right">${r.accepted_construction_time}</span>
+                  </div>
+                  <div class="flex justify-between gap-4 border-b border-slate-800 pb-1.5">
+                    <span class="text-slate-400">Road Constructed Date</span>
+                    <span class="text-slate-200 text-right">${r.constructed_date}</span>
+                  </div>
+                  <div class="flex justify-between gap-4 border-b border-slate-800 pb-1.5">
+                    <span class="text-slate-400">First Pothole Detected After</span>
+                    <span class="text-rose-300 font-bold text-right">${r.first_pothole_after}</span>
+                  </div>
+                  <div class="flex justify-between gap-4 border-b border-slate-800 pb-1.5">
+                    <span class="text-slate-400">Contractor DLP Warranty</span>
+                    <span class="text-amber-300 font-medium text-right">${r.dlp_period}</span>
+                  </div>
+                  <div class="flex justify-between gap-4">
+                    <span class="text-slate-400">Last Repaired / Latest Detection</span>
+                    <span class="text-slate-300 text-right">${r.last_repaired_time} -> <strong class="text-rose-300">${r.pothole_detected_time}</strong></span>
+                  </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-rose-950/35 border border-rose-500/30 space-y-1.5">
+                  <div class="font-bold text-rose-300 uppercase tracking-wide">Material Used, Selection Basis &amp; Quality Audit</div>
+                  <div class="text-slate-200"><strong>Specified Mix:</strong> ${r.material_used}</div>
+                  <div class="text-slate-300"><strong>MoRTH/IRC Selection Basis:</strong> ${r.material_selection_basis}</div>
+                  <div class="font-semibold text-amber-300 pt-0.5">${r.material_quality_audit}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {
+        grid.innerHTML = `<div class="col-span-2 text-rose-400">Error loading audit data: ${e.message}</div>`;
+      }
+    }
+    loadAudit();
+  </script>
+</body>
+</html>

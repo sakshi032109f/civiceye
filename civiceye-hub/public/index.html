@@ -1,0 +1,55 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicEye — Unified Anti-Corruption &amp; Road Accountability Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html, body { height: 100%; margin: 0; overflow: hidden; }
+    iframe { width: 100%; height: calc(100vh - 64px); border: none; background: #020617; }
+    .tab-active { background: #0284c7 !important; color: #ffffff !important; border-color: #38bdf8 !important; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans flex flex-col">
+  <header class="h-16 bg-slate-900 border-b border-slate-800 px-4 flex items-center justify-between gap-3 shrink-0">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-xl bg-sky-600 flex items-center justify-center font-black text-white text-xs shadow">CE</div>
+      <div>
+        <div class="text-sm font-bold text-white leading-tight">CivicEye Command Hub</div>
+        <div class="text-[10px] text-slate-400">4-Stage Transparency &amp; Govt Escalation</div>
+      </div>
+    </div>
+    <nav class="flex items-center gap-1.5 overflow-x-auto">
+      <button id="btn-watch" onclick="switchTab('watch')" class="tab-active px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700 transition">1. Public Watch (4500)</button>
+      <button id="btn-core"  onclick="switchTab('core')"  class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700 transition">2. AI Capture (3000)</button>
+      <button id="btn-audit" onclick="switchTab('audit')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700 transition">3. DLP Audit (4000)</button>
+      <button id="btn-govt"  onclick="switchTab('govt')"  class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700 transition">4. Govt Tracking (4800)</button>
+    </nav>
+    <div class="flex items-center gap-2 text-xs">
+      <button onclick="reloadActive()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 font-semibold">Refresh</button>
+    </div>
+  </header>
+  <main class="flex-1 relative">
+    <iframe id="frame-watch" src="http://127.0.0.1:4500" class="block"></iframe>
+    <iframe id="frame-core"  src="http://127.0.0.1:3000" class="hidden"></iframe>
+    <iframe id="frame-audit" src="http://127.0.0.1:4000" class="hidden"></iframe>
+    <iframe id="frame-govt"  src="http://127.0.0.1:4800" class="hidden"></iframe>
+  </main>
+  <script>
+    let currentTab = 'watch';
+    function switchTab(tab) {
+      currentTab = tab;
+      ['watch', 'core', 'audit', 'govt'].forEach(t => {
+        document.getElementById('frame-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('frame-' + t).classList.toggle('block', t === tab);
+        document.getElementById('btn-' + t).classList.toggle('tab-active', t === tab);
+      });
+    }
+    function reloadActive() {
+      const f = document.getElementById('frame-' + currentTab);
+      f.src = f.src;
+    }
+  </script>
+</body>
+</html>
