@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CivicEye — All-India Road Audit & Anti-Corruption Grid</title>
+  <title>CivicEye â€” All-India Road Audit & Anti-Corruption Grid</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"></script>
@@ -22,9 +22,9 @@
       <div>
         <div class="flex flex-wrap items-center gap-2">
           <span class="px-2.5 py-1 text-xs font-bold uppercase rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-            ● Live All-India Road Audit Grid
+            â— Live All-India Road Audit Grid
           </span>
-          <span class="text-xs text-slate-400">Satellite &amp; Terrain GIS · Contractor Accountability · Tamper-Proof PDF Dispatch</span>
+          <span class="text-xs text-slate-400">Satellite &amp; Terrain GIS Â· Contractor Accountability Â· Tamper-Proof PDF Dispatch</span>
         </div>
         <h1 class="text-2xl md:text-3xl font-extrabold text-white mt-1">
           Civic<span class="text-sky-400">Eye</span> National Pothole &amp; Contractor Audit Portal
@@ -43,26 +43,26 @@
           <label class="block text-[10px] uppercase text-slate-400 font-semibold">All-India Road Authority (Receiver)</label>
           <select id="authoritySelect" onchange="handleAuthorityChange()"
             class="mt-0.5 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-sky-300 font-medium w-72 focus:outline-none focus:border-sky-400">
-            <option value="roodisha@nhai.org">Odisha — NHAI Regional Office Bhubaneswar (roodisha@nhai.org)</option>
-            <option value="rodelhi@nhai.org">Delhi NCR — NHAI Regional Office Dwarka (rodelhi@nhai.org)</option>
-            <option value="romumbai@nhai.org">Maharashtra &amp; Goa — NHAI RO Mumbai (romumbai@nhai.org)</option>
-            <option value="robangalore@nhai.org">Karnataka — NHAI RO Bengaluru (robangalore@nhai.org)</option>
-            <option value="rochennai@nhai.org">Tamil Nadu &amp; Puducherry — NHAI RO Chennai (rochennai@nhai.org)</option>
-            <option value="rohyderabad@nhai.org">Telangana — NHAI RO Hyderabad (rohyderabad@nhai.org)</option>
-            <option value="rokerala@nhai.org">Kerala — NHAI RO Thiruvananthapuram (rokerala@nhai.org)</option>
-            <option value="rogujarat@nhai.org">Gujarat — NHAI RO Gandhinagar (rogujarat@nhai.org)</option>
-            <option value="rojaipur@nhai.org">Rajasthan — NHAI RO Jaipur (rojaipur@nhai.org)</option>
-            <option value="robhopal@nhai.org">Madhya Pradesh &amp; Chhattisgarh — NHAI RO Bhopal (robhopal@nhai.org)</option>
-            <option value="rolucknow@nhai.org">Uttar Pradesh (East) — NHAI RO Lucknow (rolucknow@nhai.org)</option>
-            <option value="rowestup@nhai.org">Uttar Pradesh (West) — NHAI RO West UP (rowestup@nhai.org)</option>
-            <option value="ropatna@nhai.org">Bihar — NHAI RO Patna (ropatna@nhai.org)</option>
-            <option value="rokolkatta@nhai.org">West Bengal — NHAI RO Kolkata (rokolkatta@nhai.org)</option>
-            <option value="ranchi@nhai.org">Jharkhand — NHAI RO Ranchi (ranchi@nhai.org)</option>
-            <option value="rochandigarh@nhai.org">Punjab, Haryana &amp; HP — NHAI RO Chandigarh (rochandigarh@nhai.org)</option>
-            <option value="routtarakhand@nhai.org">Uttarakhand — NHAI RO Dehradun (routtarakhand@nhai.org)</option>
-            <option value="rojammu@nhai.org">Jammu &amp; Kashmir — NHAI RO Jammu (rojammu@nhai.org)</option>
-            <option value="roghy@nhai.org">Assam &amp; North-East States — NHAI RO Guwahati (roghy@nhai.org)</option>
-            <option value="secy-road@nic.in">National HQ — Ministry of Road Transport &amp; Highways (secy-road@nic.in)</option>
+            <option value="roodisha@nhai.org">Odisha â€” NHAI Regional Office Bhubaneswar (roodisha@nhai.org)</option>
+            <option value="rodelhi@nhai.org">Delhi NCR â€” NHAI Regional Office Dwarka (rodelhi@nhai.org)</option>
+            <option value="romumbai@nhai.org">Maharashtra &amp; Goa â€” NHAI RO Mumbai (romumbai@nhai.org)</option>
+            <option value="robangalore@nhai.org">Karnataka â€” NHAI RO Bengaluru (robangalore@nhai.org)</option>
+            <option value="rochennai@nhai.org">Tamil Nadu &amp; Puducherry â€” NHAI RO Chennai (rochennai@nhai.org)</option>
+            <option value="rohyderabad@nhai.org">Telangana â€” NHAI RO Hyderabad (rohyderabad@nhai.org)</option>
+            <option value="rokerala@nhai.org">Kerala â€” NHAI RO Thiruvananthapuram (rokerala@nhai.org)</option>
+            <option value="rogujarat@nhai.org">Gujarat â€” NHAI RO Gandhinagar (rogujarat@nhai.org)</option>
+            <option value="rojaipur@nhai.org">Rajasthan â€” NHAI RO Jaipur (rojaipur@nhai.org)</option>
+            <option value="robhopal@nhai.org">Madhya Pradesh &amp; Chhattisgarh â€” NHAI RO Bhopal (robhopal@nhai.org)</option>
+            <option value="rolucknow@nhai.org">Uttar Pradesh (East) â€” NHAI RO Lucknow (rolucknow@nhai.org)</option>
+            <option value="rowestup@nhai.org">Uttar Pradesh (West) â€” NHAI RO West UP (rowestup@nhai.org)</option>
+            <option value="ropatna@nhai.org">Bihar â€” NHAI RO Patna (ropatna@nhai.org)</option>
+            <option value="rokolkatta@nhai.org">West Bengal â€” NHAI RO Kolkata (rokolkatta@nhai.org)</option>
+            <option value="ranchi@nhai.org">Jharkhand â€” NHAI RO Ranchi (ranchi@nhai.org)</option>
+            <option value="rochandigarh@nhai.org">Punjab, Haryana &amp; HP â€” NHAI RO Chandigarh (rochandigarh@nhai.org)</option>
+            <option value="routtarakhand@nhai.org">Uttarakhand â€” NHAI RO Dehradun (routtarakhand@nhai.org)</option>
+            <option value="rojammu@nhai.org">Jammu &amp; Kashmir â€” NHAI RO Jammu (rojammu@nhai.org)</option>
+            <option value="roghy@nhai.org">Assam &amp; North-East States â€” NHAI RO Guwahati (roghy@nhai.org)</option>
+            <option value="secy-road@nic.in">National HQ â€” Ministry of Road Transport &amp; Highways (secy-road@nic.in)</option>
             <option value="CUSTOM">-- Enter Custom Municipal / PWD Email --</option>
           </select>
         </div>
@@ -88,12 +88,12 @@
       </div>
       <div class="glass rounded-xl p-4">
         <p class="text-xs uppercase tracking-wider text-slate-400">Sanctioned Road Budget</p>
-        <p id="kpiBudget" class="text-3xl font-extrabold text-sky-400 mt-1">₹3.09 Cr</p>
+        <p id="kpiBudget" class="text-3xl font-extrabold text-sky-400 mt-1">â‚¹3.09 Cr</p>
         <p class="text-xs text-slate-500 mt-1">Active DLP Contractor Corridors</p>
       </div>
       <div class="glass rounded-xl p-4">
         <p class="text-xs uppercase tracking-wider text-slate-400">Flagged Repair Liability</p>
-        <p id="kpiLoss" class="text-3xl font-extrabold text-amber-400 mt-1">₹0</p>
+        <p id="kpiLoss" class="text-3xl font-extrabold text-amber-400 mt-1">â‚¹0</p>
         <p class="text-xs text-slate-500 mt-1">Deductible from contractor deposit</p>
       </div>
       <div class="glass rounded-xl p-4">
@@ -109,7 +109,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h2 class="text-sm font-bold uppercase tracking-wider text-sky-400">
-              🛰️ Live Pothole Location Map (Satellite &amp; Terrain Views)
+              ðŸ›°ï¸ Live Pothole Location Map (Satellite &amp; Terrain Views)
             </h2>
             <p class="text-[11px] text-slate-400">Switch between Satellite Imagery, Terrain Elevation, and Street Map using the buttons or top-right map control</p>
           </div>
@@ -126,23 +126,23 @@
       <div class="glass rounded-2xl p-4 flex flex-col justify-between space-y-3">
         <div>
           <h2 class="text-sm font-bold uppercase tracking-wider text-amber-400 mb-3">
-            🏗️ Contractor &amp; Sanctioned Budget Registry
+            ðŸ—ï¸ Contractor &amp; Sanctioned Budget Registry
           </h2>
           <div class="space-y-3 text-xs">
             <div class="p-3 rounded-xl bg-slate-900/95 border border-slate-800">
               <div class="flex justify-between font-bold text-white">
                 <span>Kalinga Infra &amp; Highways Pvt. Ltd.</span>
-                <span class="text-sky-400">Budget: ₹1.85 Cr</span>
+                <span class="text-sky-400">Budget: â‚¹1.85 Cr</span>
               </div>
               <p class="text-slate-400 mt-1">Tender: <span class="text-slate-200">NHAI/OD/NH-16/2025-26/084</span></p>
-              <p class="text-slate-400">Stretch: NH-16 Bhubaneswar – Cuttack Corridor</p>
+              <p class="text-slate-400">Stretch: NH-16 Bhubaneswar â€“ Cuttack Corridor</p>
               <p class="text-emerald-400 mt-1">DLP Guarantee Active till 31 Mar 2028</p>
             </div>
 
             <div class="p-3 rounded-xl bg-slate-900/95 border border-slate-800">
               <div class="flex justify-between font-bold text-white">
                 <span>Bharat Roadways &amp; Civil Infra Ltd.</span>
-                <span class="text-sky-400">Budget: ₹1.24 Cr</span>
+                <span class="text-sky-400">Budget: â‚¹1.24 Cr</span>
               </div>
               <p class="text-slate-400 mt-1">Tender: <span class="text-slate-200">PWD/IND/NH-44/2025-26/119</span></p>
               <p class="text-slate-400">Stretch: National Highway Arterial Maintenance</p>
@@ -162,7 +162,7 @@
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
         <div>
           <h2 class="text-base font-bold text-emerald-400">
-            📷 Simultaneous Live Camera &amp; YOLOv8 AI Pothole Detector
+            ðŸ“· Simultaneous Live Camera &amp; YOLOv8 AI Pothole Detector
           </h2>
           <p class="text-xs text-slate-400">
             Both run together on the same camera feed: capture manual pedestrian photos OR let YOLOv8 auto-detect and file PDFs simultaneously.
@@ -170,17 +170,17 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="startCitizenCamera()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">
-            📷 Open Camera
+            ðŸ“· Open Camera
           </button>
           <button type="button" id="toggleYoloBtn" onclick="toggleSimultaneousYolo()" class="px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-bold text-white">
-            🤖 Enable Live YOLOv8 AI
+            ðŸ¤– Enable Live YOLOv8 AI
           </button>
           <button type="button" id="snapCitizenBtn" onclick="captureAndSubmitPothole()" disabled
             class="px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 disabled:opacity-40 text-xs font-bold text-white">
-            ⚡ Manual Snap &amp; File
+            âš¡ Manual Snap &amp; File
           </button>
           <label class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white cursor-pointer">
-            📸 Upload Photo
+            ðŸ“¸ Upload Photo
             <input type="file" accept="image/*" capture="environment" onchange="handleCitizenFilePhoto(event)" class="hidden" />
           </label>
           <button type="button" onclick="stopCitizenCamera()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">
@@ -201,13 +201,13 @@
           <div>
             <label class="block text-slate-400 font-semibold mb-1">Manual Capture Severity</label>
             <select id="citizenSeverity" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white">
-              <option value="HIGH">HIGH — Deep Crater / Wheel-Breaker (₹85,000 Hold)</option>
-              <option value="MEDIUM" selected>MEDIUM — Sub-base Exposed (₹42,000 Hold)</option>
-              <option value="LOW">LOW — Early Surface Raveling (₹18,000 Hold)</option>
+              <option value="HIGH">HIGH â€” Deep Crater / Wheel-Breaker (â‚¹85,000 Hold)</option>
+              <option value="MEDIUM" selected>MEDIUM â€” Sub-base Exposed (â‚¹42,000 Hold)</option>
+              <option value="LOW">LOW â€” Early Surface Raveling (â‚¹18,000 Hold)</option>
             </select>
           </div>
           <div id="citizenGpsStatus" class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 font-mono text-[11px] text-sky-300">
-            GPS Ready (20.21983, 85.73739) — Updating live...
+            GPS Ready (20.21983, 85.73739) â€” Updating live...
           </div>
           <canvas id="citizenCanvas" class="hidden"></canvas>
         </div>
@@ -218,7 +218,7 @@
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
         <div>
           <h2 class="text-base font-bold text-sky-400">
-            📊 Regional &amp; State Complaint Analytics (Past 30 Days)
+            ðŸ“Š Regional &amp; State Complaint Analytics (Past 30 Days)
           </h2>
           <p class="text-xs text-slate-400">
             Live breakdown of complaints logged and dispatched to authorities by Indian State/Region over the past month.
@@ -257,7 +257,7 @@
         <div class="bg-slate-950/90 p-4 rounded-xl border border-slate-800">
           <div class="flex items-center justify-between mb-2">
             <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400">
-              📅 Past Month Daily Trend (Last 30 Days)
+              ðŸ“… Past Month Daily Trend (Last 30 Days)
             </h3>
             <span id="monthTotalBadge" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[11px] font-mono">
               0 Complaints
@@ -271,7 +271,7 @@
         <div class="bg-slate-950/90 p-4 rounded-xl border border-slate-800">
           <div class="flex items-center justify-between mb-2">
             <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">
-              🗺️ Complaints Sent by State &amp; Region
+              ðŸ—ºï¸ Complaints Sent by State &amp; Region
             </h3>
             <span id="regionSummaryBadge" class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[11px] font-mono">
               Live Sync
@@ -289,7 +289,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
         <div>
           <h2 class="text-base font-bold text-white">
-            📜 Tamper-Proof Complaint Ledger, Proof Photos, Official PDF &amp; Authority Mail Dispatch
+            ðŸ“œ Tamper-Proof Complaint Ledger, Proof Photos, Official PDF &amp; Authority Mail Dispatch
           </h2>
           <p class="text-xs text-slate-400">
             View/Download the generated Complaint PDF directly on the website or dispatch it from Sender to the selected Indian Road Authority
@@ -307,7 +307,7 @@
               <th class="py-3 px-3">Road Condition</th>
               <th class="py-3 px-3">Contractor &amp; Budget</th>
               <th class="py-3 px-3">Official Complaint PDF</th>
-              <th class="py-3 px-3">Sender → Authority Mail</th>
+              <th class="py-3 px-3">Sender â†’ Authority Mail</th>
               <th class="py-3 px-3">Status</th>
             </tr>
           </thead>
@@ -331,7 +331,7 @@
         <h3 id="pdfModalTitle" class="text-sm font-bold text-white">Official CivicEye Complaint PDF</h3>
         <div class="flex items-center gap-2">
           <a id="pdfDownloadLink" href="#" download class="px-3 py-1 rounded bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white">Download PDF</a>
-          <button onclick="closePdfModal()" class="px-3 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">Close ✕</button>
+          <button onclick="closePdfModal()" class="px-3 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">Close âœ•</button>
         </div>
       </div>
       <iframe id="pdfFrame" src="" class="w-full flex-1 bg-white"></iframe>
@@ -341,7 +341,7 @@
   <script>
     const satelliteLayer = L.tileLayer(
       'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-      { attribution: 'Tiles &copy; Esri — Satellite Imagery' }
+      { attribution: 'Tiles &copy; Esri â€” Satellite Imagery' }
     );
     const terrainLayer = L.tileLayer(
       'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
@@ -411,7 +411,7 @@
     }
 
     function openPdfModal(pdfUrl, ticketId) {
-      document.getElementById('pdfModalTitle').textContent = `Official CivicEye Complaint Report — #PTH-${ticketId}`;
+      document.getElementById('pdfModalTitle').textContent = `Official CivicEye Complaint Report â€” #PTH-${ticketId}`;
       document.getElementById('pdfFrame').src = pdfUrl;
       document.getElementById('pdfDownloadLink').href = pdfUrl;
       const modal = document.getElementById('pdfModal');
@@ -426,7 +426,7 @@
     }
 
     function formatINR(num) {
-      return '₹' + Number(num || 0).toLocaleString('en-IN');
+      return 'â‚¹' + Number(num || 0).toLocaleString('en-IN');
     }
 
     async function dispatchComplaintMail(id) {
@@ -491,7 +491,10 @@
 
     async function loadLedger() {
       try {
-        const res = await fetch('/api/v1/potholes');
+        let res = await fetch('/api/v1/potholes');
+        if (!res.ok || !(res.headers.get('content-type') || '').includes('application/json')) {
+          res = await fetch('../ledger.json');
+        }
         const rows = await res.json();
 
         const unfixed = rows.filter(r => r.status !== 'RESOLVED');
@@ -516,7 +519,7 @@
 
           marker.bindPopup(`
             <div style="color:#0f172a;font-size:12px;min-width:210px">
-              <strong>#PTH-${p.id} — ${p.severity}</strong><br/>
+              <strong>#PTH-${p.id} â€” ${p.severity}</strong><br/>
               <b>Condition:</b> ${p.road_condition}<br/>
               <b>Contractor:</b> ${p.contractor}<br/>
               <b>Sanctioned Budget:</b> ${formatINR(p.sanctioned_budget_inr)}<br/>
@@ -578,11 +581,11 @@
                   ? `<div class="space-y-1.5">
                        <button onclick="openPdfModal('${p.pdf_url}', ${p.id})"
                          class="w-full px-2.5 py-1.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-[11px]">
-                         📄 View Complaint PDF
+                         ðŸ“„ View Complaint PDF
                        </button>
                        <a href="${p.pdf_url}" download
                          class="block text-center px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px]">
-                         ⬇ Download PDF
+                         â¬‡ Download PDF
                        </a>
                      </div>`
                   : `<span class="text-slate-500">Generating...</span>`}
@@ -594,10 +597,10 @@
                     class="w-full px-2.5 py-1 rounded bg-slate-950 border border-slate-700 text-[11px] text-white focus:outline-none focus:border-sky-400" />
                   <button id="sendBtn_${p.id}" onclick="dispatchComplaintMail(${p.id})"
                     class="w-full px-2.5 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-white font-semibold text-[11px]">
-                    ✉️ Send PDF Mail to Authority
+                    âœ‰ï¸ Send PDF Mail to Authority
                   </button>
                   <div class="text-[10px] text-slate-400">${p.dispatch_log || ''}</div>
-                  ${p.mail_preview_url ? `<a href="${p.mail_preview_url}" target="_blank" class="inline-block text-[10px] text-emerald-400 underline">View Sent Email Receipt ↗</a>` : ''}
+                  ${p.mail_preview_url ? `<a href="${p.mail_preview_url}" target="_blank" class="inline-block text-[10px] text-emerald-400 underline">View Sent Email Receipt â†—</a>` : ''}
                 </div>
               </td>
 
@@ -607,7 +610,7 @@
                 </span>
                 ${p.status !== 'RESOLVED'
                   ? `<button onclick="markResolved(${p.id})" class="mt-2 block px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-[11px]">Verify Fix</button>`
-                  : `<div class="mt-1 text-emerald-400 font-semibold">✓ Cleared</div>`}
+                  : `<div class="mt-1 text-emerald-400 font-semibold">âœ“ Cleared</div>`}
               </td>
             </tr>
           `;
@@ -700,7 +703,7 @@ cachedLedgerRows = rows;
 
       const totalFiltered = dailyLogged.reduce((a, b) => a + b, 0);
       const sentFiltered = dailySent.reduce((a, b) => a + b, 0);
-      document.getElementById('monthTotalBadge').textContent = `${totalFiltered} Logged · ${sentFiltered} Sent`;
+      document.getElementById('monthTotalBadge').textContent = `${totalFiltered} Logged Â· ${sentFiltered} Sent`;
 
       const regionNames = Object.keys(regionLoggedMap);
       if (regionNames.length === 0) {
@@ -813,7 +816,7 @@ cachedLedgerRows = rows;
           citizenCoords.lat = Number(pos.coords.latitude.toFixed(6));
           citizenCoords.lon = Number(pos.coords.longitude.toFixed(6));
           const el = document.getElementById('citizenGpsStatus');
-          if (el) el.textContent = `GPS Locked: ${citizenCoords.lat}, ${citizenCoords.lon} (±${Math.round(pos.coords.accuracy)}m)`;
+          if (el) el.textContent = `GPS Locked: ${citizenCoords.lat}, ${citizenCoords.lon} (Â±${Math.round(pos.coords.accuracy)}m)`;
         },
         () => {
           const el = document.getElementById('citizenGpsStatus');
@@ -849,7 +852,7 @@ cachedLedgerRows = rows;
       if (yoloLoopTimer) {
         clearInterval(yoloLoopTimer);
         yoloLoopTimer = null;
-        btn.textContent = '🤖 Enable Live YOLOv8 AI';
+        btn.textContent = 'ðŸ¤– Enable Live YOLOv8 AI';
         banner.textContent = 'YOLOv8 AI Paused (Camera remains open)';
         const ov = document.getElementById('yoloOverlayCanvas');
         ov.getContext('2d').clearRect(0, 0, ov.width, ov.height);
@@ -857,7 +860,7 @@ cachedLedgerRows = rows;
       }
 
       await startCitizenCamera();
-      btn.textContent = '⏸ Pause YOLOv8 AI';
+      btn.textContent = 'â¸ Pause YOLOv8 AI';
       banner.textContent = 'YOLOv8 AI + Camera Running Simultaneously...';
 
       yoloLoopTimer = setInterval(async () => {
@@ -898,15 +901,15 @@ cachedLedgerRows = rows;
           });
 
           if (data.auto_filed) {
-            banner.textContent = '✅ YOLOv8 Auto-Filed New Complaint & PDF! (Both still running)';
+            banner.textContent = 'âœ… YOLOv8 Auto-Filed New Complaint & PDF! (Both still running)';
             loadLedger();
           } else if (data.detections && data.detections.length > 0) {
-            banner.textContent = `🔍 Pothole locked (${data.streak}/3 frames)...`;
+            banner.textContent = `ðŸ” Pothole locked (${data.streak}/3 frames)...`;
           } else {
-            banner.textContent = '🟢 YOLOv8 AI + Camera Active — Scanning road surface...';
+            banner.textContent = 'ðŸŸ¢ YOLOv8 AI + Camera Active â€” Scanning road surface...';
           }
         } catch (err) {
-          banner.textContent = '⚠️ Start "python detector.py" in PowerShell to receive AI boxes';
+          banner.textContent = 'âš ï¸ Start "python detector.py" in PowerShell to receive AI boxes';
         } finally {
           yoloBusy = false;
         }
@@ -917,7 +920,7 @@ cachedLedgerRows = rows;
       if (yoloLoopTimer) {
         clearInterval(yoloLoopTimer);
         yoloLoopTimer = null;
-        document.getElementById('toggleYoloBtn').textContent = '🤖 Enable Live YOLOv8 AI';
+        document.getElementById('toggleYoloBtn').textContent = 'ðŸ¤– Enable Live YOLOv8 AI';
       }
       if (citizenStream) {
         citizenStream.getTracks().forEach(t => t.stop());
@@ -979,7 +982,7 @@ cachedLedgerRows = rows;
       const btn = document.getElementById('snapCitizenBtn');
       btn.disabled = true;
       btn.textContent = 'Generating PDF...';
-      await submitCitizenCanvas(canvas, btn, '⚡ Manual Snap & File');
+      await submitCitizenCanvas(canvas, btn, 'âš¡ Manual Snap & File');
     }
 
     function handleCitizenFilePhoto(event) {
