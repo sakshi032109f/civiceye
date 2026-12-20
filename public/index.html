@@ -523,7 +523,7 @@
               <b>Condition:</b> ${p.road_condition}<br/>
               <b>Contractor:</b> ${p.contractor}<br/>
               <b>Sanctioned Budget:</b> ${formatINR(p.sanctioned_budget_inr)}<br/>
-              ${p.image_url ? `<img src="${p.image_url}" style="width:100%;margin-top:6px;border-radius:4px"/>` : ''}
+              ${p.image_url ? `<img src="${(p.image_url || "").replace(/^\/?(captures|reports)\//, "../p.image_url/")}" style="width:100%;margin-top:6px;border-radius:4px"/>` : ''}
             </div>
           `);
 
@@ -558,7 +558,7 @@
               <td class="py-3 px-3">
                 ${p.image_url
                   ? `<a href="${p.image_url}" target="_blank" title="Open Full Proof Photo">
-                       <img src="${p.image_url}" class="w-32 h-22 object-cover rounded-lg border border-slate-700 hover:scale-105 transition" />
+                       <img src="${(p.image_url || "").replace(/^\/?(captures|reports)\//, "../p.image_url/")}" class="w-32 h-22 object-cover rounded-lg border border-slate-700 hover:scale-105 transition" />
                      </a>`
                   : `<span class="text-slate-500">No Image</span>`}
               </td>
